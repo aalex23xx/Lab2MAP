@@ -1,4 +1,3 @@
-
 package interpreter.model.adt;
 
 import interpreter.exceptions.ADTException;
@@ -8,7 +7,6 @@ import java.util.Map;
 // Implements the dictionary ADT using a HashMap
 // store variable names and their values
 public class MyDictionary<K, V> implements IDictionary<K, V> {
-
 
     private final Map<K, V> dictionary = new HashMap<>();
 
@@ -61,6 +59,19 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     @Override
     public Map<K, V> toMap() {
         return Map.copyOf(dictionary);
+    }
+
+    // A5: Creates an independent copy of the dictionary
+    @Override
+    public IDictionary<K, V> copy() {
+
+        // A5: Creates a new dictionary
+        MyDictionary<K, V> result = new MyDictionary<>();
+
+        // A5: Copies all entries into the new dictionary
+        result.dictionary.putAll(dictionary);
+
+        return result;
     }
 
     @Override

@@ -1,4 +1,3 @@
-
 package interpreter.model.adt;
 
 import interpreter.exceptions.ADTException;
@@ -15,4 +14,7 @@ public interface IDictionary<K, V> {
 
     // return a read-only copy of the dictionary
     Map<K, V> toMap();
+
+    // A5: Creates a new dictionary with the same entries
+    IDictionary<K, V> copy();
 }
