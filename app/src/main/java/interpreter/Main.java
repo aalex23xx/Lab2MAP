@@ -1,4 +1,3 @@
-
 package interpreter;
 
 import interpreter.controller.Controller;
@@ -26,7 +25,8 @@ public class Main {
                 examples.ex7,  // A4: Adds Ex7
                 examples.ex8,  // A4: Adds Ex8
                 examples.ex9,  // A4: Tests the safe Garbage Collector
-                Examples.EX10 // A4: Adds Ex10 - WhileStmt
+                Examples.EX10, // A4: Adds Ex10 - WhileStmt
+                Examples.EX11  // A5: Adds Ex11 - ForkStmt
         );
 
         // Creates the command-based menu

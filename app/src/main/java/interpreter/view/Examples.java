@@ -1,4 +1,3 @@
-
 package interpreter.view;
 
 import interpreter.model.stmt.*;
@@ -390,4 +389,40 @@ public class Examples {
 
                                     //  Prints v after the loop finishes
                                     new PrintStmt(new VarExp("v")))));
+
+    // A5: Ex11 - Demonstrates concurrent execution using fork
+    // int v; Ref int a; v = 10; new(a, 22);
+    // fork(wH(a, 30); v = 32; print(v); print(rH(a)));
+    // print(v); print(rH(a))
+
+    public static final IStmt EX11 = new CompStmt(
+            new VarDeclStmt("v", new IntType()),
+            new CompStmt(
+                    new VarDeclStmt("a", new RefType(new IntType())),
+                    new CompStmt(
+                            new AssignStmt("v", new ValueExp(new IntValue(10))),
+                            new CompStmt(
+                                    new NewStmt("a", new ValueExp(new IntValue(22))),
+                                    new CompStmt(
+                                            // A5: Executes the child program in a new thread
+                                            new ForkStmt(new CompStmt(
+                                                    new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                                                    new CompStmt(
+                                                            new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                                            new CompStmt(
+                                                                    new PrintStmt(new VarExp("v")),
+                                                                    new PrintStmt(new ReadHeapExp(new VarExp("a")))
+                                                            )
+                                                    )
+                                            )),
+                                            // A5: Continues execution in the main thread
+                                            new CompStmt(
+                                                    new PrintStmt(new VarExp("v")),
+                                                    new PrintStmt(new ReadHeapExp(new VarExp("a")))
+                                            )
+                                    )
+                            )
+                    )
+            )
+    );
 }
