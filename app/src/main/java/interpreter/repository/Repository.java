@@ -1,4 +1,3 @@
-
 package interpreter.repository;
 
 import interpreter.model.PrgState;
@@ -29,25 +28,34 @@ public class Repository implements IRepository {
         this.logFilePath = logFilePath;
     }
 
+    // A5: Returns a copy of the program states list
     @Override
-    public PrgState getCrtPrg() {
-        // Returns the first program state from the list
-        return programs.get(0);
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(programs);
     }
 
-    // A3: Write the current program state to the log file
+    // A5: Updates the repository using a copy of the list
     @Override
-    public void logPrgStateExec() throws MyException {
+    public void setPrgList(List<PrgState> prgList) {
+        programs = new ArrayList<>(prgList);
+    }
+
+    // A5: Writes a specific program state to the log file
+    @Override
+    public void logPrgStateExec(PrgState state)
+            throws MyException {
 
         try (var logFile = new PrintWriter(
-                new BufferedWriter(new FileWriter(logFilePath, true)))) {
+                new BufferedWriter(
+                        new FileWriter(logFilePath, true)))) {
 
             // Appends the program state to the log file
-            logFile.println(getCrtPrg().toLogString());
+            logFile.println(state.toLogString());
 
         } catch (IOException e) {
-            throw new RepositoryException("cannot write the log file " + logFilePath
-                    + ": " + e.getMessage());
+            throw new RepositoryException(
+                    "cannot write the log file " + logFilePath
+                            + ": " + e.getMessage());
         }
     }
 }

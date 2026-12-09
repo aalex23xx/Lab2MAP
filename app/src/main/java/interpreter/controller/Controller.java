@@ -1,4 +1,3 @@
-
 package interpreter.controller;
 
 import interpreter.repository.IRepository;
@@ -39,11 +38,11 @@ public class Controller {
     // A3: Executes the program until ExeStack becomes empty
     public void allStep() throws MyException {
 
-        // Gets the current program state from Repository
-        PrgState prg = repo.getCrtPrg();
+        // A5: Gets the main program state from the list
+        PrgState prg = repo.getPrgList().getFirst();
 
-        // -Saves the initial program state to the log file
-        repo.logPrgStateExec();
+        // A5: Logs the initial program state
+        repo.logPrgStateExec(prg);
 
         // Displays the initial state if enabled
         display(prg);
@@ -52,9 +51,8 @@ public class Controller {
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
 
-            // -Saves the program state after each execution step
-            repo.logPrgStateExec();
-
+            // A5: Logs the program state after each step
+            repo.logPrgStateExec(prg);
 
             // A4: Unsafe Garbage Collector - for demonstration only
 
@@ -78,8 +76,8 @@ public class Controller {
                     )
             );
 
-            // A4: Logs the program state after garbage collection
-            repo.logPrgStateExec();
+            // A5: Logs the program state after garbage collection
+            repo.logPrgStateExec(prg);
 
             // Displays the state
             display(prg);
