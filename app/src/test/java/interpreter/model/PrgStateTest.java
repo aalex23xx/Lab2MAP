@@ -1,7 +1,7 @@
-
 package interpreter.model;
 
 import interpreter.exceptions.ADTException;
+import interpreter.exceptions.MyException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.*;
 import interpreter.model.value.*;
@@ -83,8 +83,41 @@ public class PrgStateTest {
 
         String result = state.toString();
 
+        // A5: Checks that the ID is displayed first
+        assertTrue(result.startsWith("Id: " + state.getId() + "\n"));
+
         assertTrue(result.contains("ExeStack:"));
         assertTrue(result.contains("SymTable:"));
         assertTrue(result.contains("Out:"));
+    }
+
+    // A5: Tests that program states have distinct IDs
+    @Test
+    void testUniqueIds() {
+        PrgState state1 = createState();
+        PrgState state2 = createState();
+
+        assertNotEquals(state1.getId(), state2.getId());
+    }
+
+    // A5: Tests whether the program is completed
+    @Test
+    void testIsNotCompleted() throws MyException {
+        PrgState state = createState();
+
+        assertTrue(state.isNotCompleted());
+
+        state.oneStep();
+
+        assertFalse(state.isNotCompleted());
+    }
+
+    // A5: Checks that the ID appears first in the log
+    @Test
+    void testIdInLog() {
+        PrgState state = createState();
+
+        assertTrue(state.toLogString()
+                .startsWith("Id: " + state.getId() + "\n"));
     }
 }

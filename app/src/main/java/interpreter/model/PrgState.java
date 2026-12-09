@@ -1,4 +1,3 @@
-
 package interpreter.model;
 
 import interpreter.model.adt.IStack;
@@ -13,6 +12,11 @@ import interpreter.model.adt.MyHeap;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
+
+// A5: Imports the exceptions used by oneStep
+import interpreter.exceptions.MyException;
+import interpreter.exceptions.StatementException;
+
 import java.io.BufferedReader;
 // A4: Sorts heap addresses when writing the log
 import java.util.TreeMap;
@@ -37,6 +41,17 @@ public class PrgState {
     // Keeps the original program
     private final IStmt originalProgram;
 
+    // A5: Unique identifier of the program state
+    private final int id;
+
+    // A5: Next available identifier
+    private static int nextId = 1;
+
+    // A5: Generates a unique identifier
+    private static synchronized int newId() {
+        return nextId++;
+    }
+
     // Initializes the program state
     public PrgState(IStack<IStmt> exeStack,
                     IDictionary<String, IValue> symTable,
@@ -57,6 +72,9 @@ public class PrgState {
 
         this.originalProgram = program;
 
+        // A5: Assigns a unique identifier
+        this.id = newId();
+
         // Adds the program to the execution stack
         exeStack.push(program);
     }
@@ -71,6 +89,27 @@ public class PrgState {
                 new MyHeap(),
                 program
         );
+    }
+
+    // A5: Returns the program state identifier
+    public int getId() {
+        return id;
+    }
+
+    // A5: Checks if there are instructions left to execute
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    // A5: Executes one instruction from the execution stack
+    public PrgState oneStep() throws MyException {
+
+        if (exeStack.isEmpty())
+            throw new StatementException(
+                    "program state stack is empty");
+
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
     }
 
     // GETTERS-SETTERS
@@ -128,7 +167,9 @@ public class PrgState {
     @Override
     public String toString() {
 
-        return "ExeStack: " + exeStack +
+        // A5: Displays the identifier first
+        return "Id: " + id +
+                "\nExeStack: " + exeStack +
                 "\nSymTable: " + symTable +
                 "\nOut: " + out +
                 "\nFileTable: " + fileTable; // A3
@@ -138,6 +179,9 @@ public class PrgState {
     public String toLogString() {
 
         var sb = new StringBuilder();
+
+        // A5: Writes the identifier first
+        sb.append("Id: ").append(id).append('\n');
 
         // ExeStack top element first
         sb.append("ExeStack:\n");

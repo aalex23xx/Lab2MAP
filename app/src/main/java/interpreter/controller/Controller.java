@@ -2,9 +2,7 @@ package interpreter.controller;
 
 import interpreter.repository.IRepository;
 import interpreter.model.PrgState;
-import interpreter.model.stmt.IStmt;
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 
 // statements from ExeStack
 
@@ -19,22 +17,6 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
-
-        // Gets the execution stack from the program state
-        var stack = state.getExeStack();
-
-        // Checks if there are any statements left to execute
-        if (stack.isEmpty())
-            throw new StatementException("program state stack is empty");
-
-        // Removes the next statement
-        IStmt crtStmt = stack.pop();
-
-        // updated
-        return crtStmt.execute(state);
-    }
-
     // A3: Executes the program until ExeStack becomes empty
     public void allStep() throws MyException {
 
@@ -47,9 +29,11 @@ public class Controller {
         // Displays the initial state if enabled
         display(prg);
 
-        // Executes statements one by one until the stack is empty
-        while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+        // A5: Executes the program while instructions remain
+        while (prg.isNotCompleted()) {
+
+            // A5: Executes one step using PrgState
+            prg.oneStep();
 
             // A5: Logs the program state after each step
             repo.logPrgStateExec(prg);

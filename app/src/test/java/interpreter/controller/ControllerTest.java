@@ -1,4 +1,3 @@
-
 package interpreter.controller;
 
 import interpreter.repository.Repository;
@@ -40,34 +39,28 @@ public class ControllerTest {
         return state;
     }
 
+    // A5: Tests one execution step directly from PrgState
     @Test
     void testOneStep() throws MyException {
         PrgState state = createState(
                 new VarDeclStmt("x", new IntType())
         );
 
-        Controller controller = new Controller(
-                new Repository(state, dir.resolve("log-test.txt").toString()), false // A3
-        );
-
-        controller.oneStep(state);
+        state.oneStep();
 
         assertEquals(new IntValue(0),
                 state.getSymTable().lookup("x"));
         assertTrue(state.getExeStack().isEmpty());
     }
 
+    // A5: Tests oneStep on an empty execution stack
     @Test
     void testOneStepEmpty() throws MyException {
         PrgState state = createState(new NopStmt());
         state.getExeStack().pop();
 
-        Controller controller = new Controller(
-                new Repository(state, dir.resolve("log-test.txt").toString()), false // A3
-        );
-
         assertThrows(StatementException.class,
-                () -> controller.oneStep(state));
+                () -> state.oneStep());
     }
 
     @Test
@@ -196,6 +189,7 @@ public class ControllerTest {
         assertEquals(new IntValue(50), s.getOut().toList().get(1));
         assertTrue(s.getFileTable().toMap().isEmpty());
     }
+
 
     // A3: Tests the order of sections in the log file
     @Test
