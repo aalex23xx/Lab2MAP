@@ -2,14 +2,32 @@ package interpreter.controller;
 
 import interpreter.repository.IRepository;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IHeap;
 import interpreter.exceptions.MyException;
 
-// statements from ExeStack
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
+
+import static interpreter.controller.GarbageCollector.getAddrFromSymTable;
+import static interpreter.controller.GarbageCollector.safeGarbageCollector;
+
+// A5: Controller for concurrent program execution
 public class Controller {
 
-    private IRepository repo;
-    private boolean displayFlag; //state
+    private final IRepository repo;
+    private final boolean displayFlag;
+
+    // A5: Executes program states in parallel
+    private ExecutorService executor;
 
     // repository and display option
     public Controller(IRepository repo, boolean displayFlag) {
@@ -17,58 +35,84 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    // A3: Executes the program until ExeStack becomes empty
-    public void allStep() throws MyException {
+    // A5: Keeps only the program states that are not completed
+    List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
+        return inPrgList.stream()
+                .filter(PrgState::isNotCompleted)
+                .collect(Collectors.toList()); // a mutable list
+    }
 
-        // A5: Gets the main program state from the list
-        PrgState prg = repo.getPrgList().getFirst();
+    // A5: Executes one step of every active program state
+    void oneStepForAllPrg(List<PrgState> prgList)
+            throws MyException, InterruptedException {
 
-        // A5: Logs the initial program state
-        repo.logPrgStateExec(prg);
+        for (PrgState prg : prgList)
+            repo.logPrgStateExec(prg); // before the step
 
-        // Displays the initial state if enabled
-        display(prg);
+        // A5: Creates one Callable for each program state
+        List<Callable<Optional<PrgState>>> callList =
+                prgList.stream()
+                        .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
+                        .toList();
 
-        // A5: Executes the program while instructions remain
-        while (prg.isNotCompleted()) {
+        List<PrgState> newPrgList = new ArrayList<>();
 
-            // A5: Executes one step using PrgState
-            prg.oneStep();
+        // A5: Executes the tasks in parallel
+        for (Future<Optional<PrgState>> future :
+                executor.invokeAll(callList)) {
+            try {
+                future.get().ifPresent(newPrgList::add); // a new thread?
+            } catch (ExecutionException e) { // a statement failed
+                if (e.getCause() instanceof MyException me)
+                    throw me;
+                throw new MyException("unexpected error: " + e.getCause());
+            }
+        }
 
-            // A5: Logs the program state after each step
-            repo.logPrgStateExec(prg);
+        prgList.addAll(newPrgList); // the new threads
 
-            // A4: Unsafe Garbage Collector - for demonstration only
+        for (PrgState prg : prgList)
+            repo.logPrgStateExec(prg); // after the step
 
-            /*
-            prg.getHeap().setContent(
-                    GarbageCollector.unsafeGarbageCollector(
-                            GarbageCollector.getAddrFromSymTable(
-                                    prg.getSymTable().toMap().values()),
-                            prg.getHeap().getContent()
-                    )
-            );
-            */
+        repo.setPrgList(prgList);
 
-            // A4: Keeps all Heap locations reachable directly or indirectly
-            // A4: Safe Garbage Collector
-            prg.getHeap().setContent(
-                    GarbageCollector.safeGarbageCollector(
-                            GarbageCollector.getAddrFromSymTable(
-                                    prg.getSymTable().toMap().values()),
-                            prg.getHeap().getContent()
-                    )
-            );
-
-            // A5: Logs the program state after garbage collection
-            repo.logPrgStateExec(prg);
-
-            // Displays the state
+        // A5: Displays the program states after the round
+        for (PrgState prg : prgList)
             display(prg);
+    }
+
+    // A5: Executes rounds until all threads have completed
+    public void allStep() throws MyException, InterruptedException {
+
+        executor = Executors.newFixedThreadPool(2);
+
+        try {
+            List<PrgState> prgList =
+                    removeCompletedPrg(repo.getPrgList());
+
+            while (!prgList.isEmpty()) {
+                collectGarbage(prgList); // section 2.7
+                oneStepForAllPrg(prgList);
+                prgList = removeCompletedPrg(repo.getPrgList());
+            }
+        } finally {
+            executor.shutdownNow(); // also after an error
         }
     }
 
-    // Prints (ExeStack, SymTable, Out)
+    // A5: Garbage collection using all thread SymTables
+    private void collectGarbage(List<PrgState> prgList) {
+
+        Set<Integer> roots = getAddrFromSymTable(prgList.stream()
+                .flatMap(p -> p.getSymTable().toMap().values().stream())
+                .toList()); // the values of ALL SymTables
+
+        IHeap heap = prgList.getFirst().getHeap(); // shared by all threads
+
+        heap.setContent(safeGarbageCollector(roots, heap.getContent()));
+    }
+
+    // Prints the program state
     public void display(PrgState state) {
         System.out.println(state);
     }

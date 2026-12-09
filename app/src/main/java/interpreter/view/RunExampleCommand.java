@@ -1,4 +1,3 @@
-
 package interpreter.view;
 
 import interpreter.controller.Controller;
@@ -29,7 +28,9 @@ public class RunExampleCommand extends Command {
 
         try {
             controller.allStep();
-        } catch (MyException e) {
+
+            // A5: Handles interpreter and thread interruption exceptions
+        } catch (MyException | InterruptedException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }

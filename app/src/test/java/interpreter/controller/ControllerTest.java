@@ -16,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.nio.file.Files;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -32,7 +33,10 @@ public class ControllerTest {
     }
 
     // A3: Runs a program with a temporary log file
-    private PrgState run(IStmt program) throws MyException {
+    // A5: Handles InterruptedException from the scheduler
+    private PrgState run(IStmt program)
+            throws MyException, InterruptedException {
+
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -64,7 +68,9 @@ public class ControllerTest {
     }
 
     @Test
-    void testExample1() throws MyException {
+    void testExample1()
+            throws MyException, InterruptedException {
+
         Examples examples = new Examples();
         PrgState state = createState(examples.ex1);
 
@@ -79,7 +85,9 @@ public class ControllerTest {
     }
 
     @Test
-    void testExample2() throws MyException {
+    void testExample2()
+            throws MyException, InterruptedException {
+
         Examples examples = new Examples();
         PrgState state = createState(examples.ex2);
 
@@ -94,7 +102,9 @@ public class ControllerTest {
     }
 
     @Test
-    void testExample3() throws MyException {
+    void testExample3()
+            throws MyException, InterruptedException {
+
         Examples examples = new Examples();
         PrgState state = createState(examples.ex3);
 
@@ -110,7 +120,8 @@ public class ControllerTest {
 
     // A3: Tests Example 5 with relational expressions
     @Test
-    void testExample5() throws MyException {
+    void testExample5()
+            throws MyException, InterruptedException {
 
         Examples examples = new Examples();
         PrgState state = createState(examples.ex5);
@@ -125,10 +136,11 @@ public class ControllerTest {
         assertTrue(state.getExeStack().isEmpty());
     }
 
-
     // A4: Tests heap allocation and nested references
     @Test
-    void testExample6() throws MyException {
+    void testExample6()
+            throws MyException, InterruptedException {
+
         PrgState state = run(new Examples().ex6);
 
         assertEquals("[(1, int), (2, Ref(int))]",
@@ -139,7 +151,9 @@ public class ControllerTest {
 
     // A4: Tests reading values from Heap
     @Test
-    void testExample7() throws MyException {
+    void testExample7()
+            throws MyException, InterruptedException {
+
         PrgState state = run(new Examples().ex7);
 
         assertEquals("[20, 25]", state.getOut().toString());
@@ -149,7 +163,9 @@ public class ControllerTest {
 
     // A4: Tests updating values in Heap
     @Test
-    void testExample8() throws MyException {
+    void testExample8()
+            throws MyException, InterruptedException {
+
         PrgState state = run(new Examples().ex8);
 
         assertEquals("[20, 35]", state.getOut().toString());
@@ -159,7 +175,9 @@ public class ControllerTest {
 
     // A4: Tests the safe Garbage Collector
     @Test
-    void testExample9() throws MyException {
+    void testExample9()
+            throws MyException, InterruptedException {
+
         PrgState state = run(new Examples().ex9);
 
         assertEquals("[20]", state.getOut().toString());
@@ -169,14 +187,15 @@ public class ControllerTest {
 
     // A4: Tests the while statement
     @Test
-    void testExample10() throws MyException {
+    void testExample10()
+            throws MyException, InterruptedException {
+
         PrgState state = run(Examples.EX10);
 
         assertEquals("[4, 3, 2, 1, 0]", state.getOut().toString());
 
         assertTrue(state.getExeStack().isEmpty());
     }
-
 
     // A3: Tests Example 4 using a temporary file
     @Test
@@ -190,7 +209,6 @@ public class ControllerTest {
         assertTrue(s.getFileTable().toMap().isEmpty());
     }
 
-
     // A3: Tests the order of sections in the log file
     @Test
     void logFileContainsTheFourSectionsInOrder() throws Exception {
@@ -201,5 +219,31 @@ public class ControllerTest {
         int c = log.indexOf("Out:"), d = log.indexOf("FileTable:");
 
         assertTrue(0 <= a && a < b && b < c && c < d);
+    }
+
+    // A5: Tests that only active program states are kept
+    @Test
+    void testRemoveCompletedPrg() throws MyException {
+
+        PrgState state1 = createState(new NopStmt());
+        PrgState state2 = createState(new NopStmt());
+        PrgState state3 = createState(new NopStmt());
+
+        // Completes the second program state
+        state2.oneStep();
+
+        Controller controller = new Controller(
+                new Repository(state1, dir.resolve("log-test.txt").toString()),
+                false
+        );
+
+        List<PrgState> programs = List.of(state1, state2, state3);
+
+        List<PrgState> result =
+                controller.removeCompletedPrg(programs);
+
+        // Only the active program states remain
+        assertEquals(2, result.size());
+        assertEquals(List.of(state1, state3), result);
     }
 }
