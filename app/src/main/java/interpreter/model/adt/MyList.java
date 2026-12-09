@@ -1,4 +1,3 @@
-
 package interpreter.model.adt;
 
 import interpreter.exceptions.ADTException;
@@ -7,19 +6,20 @@ import java.util.List;
 
 // Implements the list ADT using an ArrayList
 // Used for Out to store the values produced by print statements
+// A5: All methods are synchronized for thread safety
 public class MyList<T> implements IList<T> {
 
     // Stores the elements of the list
     private ArrayList<T> list = new ArrayList<>();
 
     @Override
-    public void add(T value) {
+    public synchronized void add(T value) {
         // Adds an element to the end
         list.add(value);
     }
 
     @Override
-    public T get(int index) throws ADTException {
+    public synchronized T get(int index) throws ADTException {
 
         if (index < 0 || index >= list.size()) {
 
@@ -30,18 +30,18 @@ public class MyList<T> implements IList<T> {
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return list.size();
     }
 
     // A3: Returns the list elements for logging Out in their original order
     @Override
-    public List<T> toList() {
+    public synchronized List<T> toList() {
         return new ArrayList<>(list);
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
 
         return list.toString();
     }

@@ -6,18 +6,19 @@ import java.util.Map;
 
 // Implements the dictionary ADT using a HashMap
 // store variable names and their values
+// A5: All methods are synchronized for thread safety
 public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     private final Map<K, V> dictionary = new HashMap<>();
 
     @Override
-    public boolean isDefined(K key) {
+    public synchronized boolean isDefined(K key) {
         // Checks if the key exists
         return dictionary.containsKey(key);
     }
 
     @Override
-    public V lookup(K key) throws ADTException {
+    public synchronized V lookup(K key) throws ADTException {
 
         if (!isDefined(key)) {
             throw new ADTException("key not found");
@@ -27,13 +28,13 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public void put(K key, V value) {
+    public synchronized void put(K key, V value) {
         // Add/replace key-value pair
         dictionary.put(key, value);
     }
 
     @Override
-    public void update(K key, V value) throws ADTException {
+    public synchronized void update(K key, V value) throws ADTException {
         // Cannot update a key that does not exist
         if (!isDefined(key)) {
             throw new ADTException("key not found");
@@ -45,7 +46,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     //A3: remove a key and its value from the dictionary  for closing files in FileTable
     @Override
-    public void remove(K key) throws ADTException {
+    public synchronized void remove(K key) throws ADTException {
 
         // Checks if the key exists
         if (!isDefined(key)) {
@@ -57,13 +58,13 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     //return a read-only copy of the dictionary for logging its contents
     @Override
-    public Map<K, V> toMap() {
+    public synchronized Map<K, V> toMap() {
         return Map.copyOf(dictionary);
     }
 
     // A5: Creates an independent copy of the dictionary
     @Override
-    public IDictionary<K, V> copy() {
+    public synchronized IDictionary<K, V> copy() {
 
         // A5: Creates a new dictionary
         MyDictionary<K, V> result = new MyDictionary<>();
@@ -75,7 +76,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
 
         return dictionary.toString();
     }
