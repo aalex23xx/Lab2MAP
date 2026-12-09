@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
@@ -7,14 +6,16 @@ import interpreter.model.value.IValue;
 import interpreter.model.adt.IDictionary;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import java.util.Optional;
 
 // S2: assignment statement (id = exp)
 // Evaluates an expression and assigns its value to an existing variable
 
 public record AssignStmt(String id, IExp exp) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         // symbol table from the current program state
         var symTable = state.getSymTable();
@@ -33,7 +34,8 @@ public record AssignStmt(String id, IExp exp) implements IStmt {
 
         symTable.update(id, val);
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

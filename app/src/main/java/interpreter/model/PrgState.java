@@ -21,6 +21,9 @@ import java.io.BufferedReader;
 // A4: Sorts heap addresses when writing the log
 import java.util.TreeMap;
 
+// A5: Supports returning a new program state
+import java.util.Optional;
+
 public class PrgState {
 
     // Instructions
@@ -101,8 +104,8 @@ public class PrgState {
         return !exeStack.isEmpty();
     }
 
-    // A5: Executes one instruction from the execution stack
-    public PrgState oneStep() throws MyException {
+    // A5: Executes one instruction and returns a new state, if any
+    public Optional<PrgState> oneStep() throws MyException {
 
         if (exeStack.isEmpty())
             throw new StatementException(

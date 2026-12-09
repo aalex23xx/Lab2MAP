@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
@@ -7,12 +6,14 @@ import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
+import java.util.Optional;
 
 // A4: S12 - Updates an existing value in the Heap
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         var symTable = state.getSymTable();
 
@@ -38,7 +39,8 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
         // Updates the value stored at the address
         state.getHeap().update(ref.address(), value);
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

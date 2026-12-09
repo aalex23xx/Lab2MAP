@@ -1,10 +1,10 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.exceptions.MyException;
+import java.util.Optional;
 
 // S4: print statement
 
@@ -18,8 +18,9 @@ public class PrintStmt implements IStmt {
         this.exp = exp;
     }
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         // A4: Evaluates the expression using SymTable and Heap
         IValue value = exp.eval(state.getSymTable(), state.getHeap());
@@ -27,7 +28,8 @@ public class PrintStmt implements IStmt {
         // Add value to output list
         state.getOut().add(value);
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

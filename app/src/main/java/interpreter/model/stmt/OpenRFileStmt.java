@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
@@ -6,6 +5,7 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.StringValue;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import java.util.Optional;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -14,8 +14,9 @@ import java.io.IOException;
 // A3: Opens a text file and stores its BufferedReader in the FileTable dictionary
 public record OpenRFileStmt(IExp exp) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         // A4: Evaluates the file name expression using SymTable and Heap
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName))
@@ -40,7 +41,8 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
                     + ": " + e.getMessage());
         }
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

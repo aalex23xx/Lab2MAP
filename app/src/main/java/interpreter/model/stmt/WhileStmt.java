@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
@@ -7,16 +6,17 @@ import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
+import java.util.Optional;
 
 // A4: S13 - Executes a statement repeatedly while the condition is true
 public record WhileStmt(IExp cond, IStmt body) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         // Evaluate condition using SymTable and Heap
         IValue value = cond.eval(state.getSymTable(), state.getHeap());
-
 
         if (!(value instanceof BoolValue boolValue))
             throw new StatementException("while: condition is not a boolean");
@@ -27,7 +27,8 @@ public record WhileStmt(IExp cond, IStmt body) implements IStmt {
             state.getExeStack().push(body);
         }
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

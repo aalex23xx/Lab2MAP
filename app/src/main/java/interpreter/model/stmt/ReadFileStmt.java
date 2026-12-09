@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
@@ -8,14 +7,16 @@ import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import java.util.Optional;
 
 import java.io.IOException;
 
 // A3: Read the next integer from an opened file and stores it in a SymTable variable
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
 
         var symTable = state.getSymTable();
 
@@ -54,7 +55,8 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
             throw new StatementException("readFile: invalid integer");
         }
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

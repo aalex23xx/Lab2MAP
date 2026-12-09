@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
@@ -6,14 +5,17 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.StringValue;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
+import java.util.Optional;
 
 import java.io.IOException;
 
 // A3: Closes the BufferedReader and removes the file entry from the FileTable dictionary
 public record CloseRFileStmt(IExp exp) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state)
+            throws MyException {
 
         // A4: Evaluates the expression using SymTable and Heap
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName))
@@ -36,7 +38,8 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         // Removes the closed file from FileTable
         fileTable.remove(fileName);
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

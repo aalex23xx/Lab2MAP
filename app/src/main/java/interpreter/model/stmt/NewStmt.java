@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.exceptions.MyException;
@@ -7,12 +6,14 @@ import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
+import java.util.Optional;
 
 // A4: S11 - Allocates a new value in the Heap
 public record NewStmt(String varName, IExp exp) implements IStmt {
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
 
         // Checks that the variable exists
@@ -33,7 +34,8 @@ public record NewStmt(String varName, IExp exp) implements IStmt {
         int address = state.getHeap().allocate(value);
         symTable.update(varName, new RefValue(address, ref.locationType()));
 
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override

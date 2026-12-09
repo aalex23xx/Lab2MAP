@@ -1,4 +1,3 @@
-
 package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
@@ -6,6 +5,7 @@ import interpreter.model.type.IType;
 import interpreter.model.adt.IDictionary;
 import interpreter.model.value.IValue;
 import interpreter.exceptions.StatementException;
+import java.util.Optional;
 
 // S3: variable declaration statement
 
@@ -22,8 +22,9 @@ public class VarDeclStmt implements IStmt {
         this.type = type;
     }
 
+    // A5: Returns an Optional program state
     @Override
-    public PrgState execute(PrgState state) throws StatementException {
+    public Optional<PrgState> execute(PrgState state) throws StatementException {
 
         // Gets the symbol table from the current program state
         IDictionary<String, IValue> symTable = state.getSymTable();
@@ -35,8 +36,8 @@ public class VarDeclStmt implements IStmt {
         // Adds the variable with the default value of its type
         symTable.put(name, type.defaultValue());
 
-
-        return state;
+        // A5: No new thread is created
+        return Optional.empty();
     }
 
     @Override
